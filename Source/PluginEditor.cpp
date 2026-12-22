@@ -268,7 +268,15 @@ void ForgeEditor::buildSettingsControls()
     add (setCtl, std::make_unique<ParamControl> (proc, ParamControl::Kind::Combo, "Window size", [] (const mdf::Project& p) { return p.settings.uiScale < 0.9f ? 0.0 : p.settings.uiScale < 1.1f ? 1.0 : p.settings.uiScale < 1.4f ? 2.0 : 3.0; },
                                                  [] (mdf::Project& p, double v) { const float s[] = { 0.8f, 1.f, 1.25f, 1.5f }; p.settings.uiScale = s[juce::jlimit (0, 3, (int) std::lround (v))]; }))
         ->items (juce::StringArray ("80%", "100%", "125%", "150%"))
-        ->onChanged = [this] { juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<ForgeEditor> (this)] { if (safe != nullptr) safe->setScaleFactor (safe->proc.snapshot().settings.uiScale); }); };
+        ->onChanged = [this]
+    {
+        juce::Component::SafePointer<ForgeEditor> safe (this);
+        juce::MessageManager::callAsync ([safe]
+        {
+            if (safe != nullptr)
+                safe->setScaleFactor (safe->proc.snapshot().settings.uiScale);
+        });
+    };
 
     exportDirLabel.setText ("Default export folder", juce::dontSendNotification);
     exportDirLabel.setColour (juce::Label::textColourId, theme::textDim);
